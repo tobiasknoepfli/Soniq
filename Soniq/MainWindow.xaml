@@ -29,11 +29,14 @@
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="28,0,0,0" VerticalAlignment="Center">
           <RadioButton x:Name="SwitchTab" Style="{StaticResource TabButton}" Content="Switch" IsChecked="True" Checked="Tab_Checked" />
-          <RadioButton x:Name="TestTab" Style="{StaticResource TabButton}" Content="Mic test" Checked="Tab_Checked" />
-          <RadioButton x:Name="SpeakerTab" Style="{StaticResource TabButton}" Content="Speaker test" Checked="Tab_Checked" />
+          <RadioButton x:Name="TestTab" Style="{StaticResource TabButton}" Content="Mic" Checked="Tab_Checked" />
+          <RadioButton x:Name="SpeakerTab" Style="{StaticResource TabButton}" Content="Speakers" Checked="Tab_Checked" />
           <RadioButton x:Name="FixTab" Style="{StaticResource TabButton}" Content="Troubleshoot" Checked="Tab_Checked" />
           <RadioButton x:Name="BluetoothTab" Style="{StaticResource TabButton}" Content="Bluetooth" Checked="Tab_Checked" />
+          <RadioButton x:Name="SettingsTab" Style="{StaticResource TabButton}" Content="⚙" Checked="Tab_Checked" ToolTip="Settings" />
         </StackPanel>
+        <Button x:Name="MuteIndicator" Grid.Column="2" HorizontalAlignment="Right" Style="{StaticResource TitleBarButton}" Width="40"
+                Content="🎙" Click="MuteIndicator_Click" ToolTip="Mute microphone" Margin="0,0,6,0" />
         <Button Grid.Column="3" Style="{StaticResource TitleBarButton}" Content="−" Click="MinimizeButton_Click" ToolTip="Minimize" />
         <Button Grid.Column="4" Style="{StaticResource TitleBarButton}" Content="✕" Click="CloseButton_Click" ToolTip="Close" />
       </Grid>
@@ -44,6 +47,7 @@
         <views:SpeakerView x:Name="SpeakerView" Visibility="Collapsed" />
         <views:TroubleshootView x:Name="TroubleshootView" Visibility="Collapsed" />
         <views:BluetoothView x:Name="BluetoothView" Visibility="Collapsed" />
+        <views:SettingsView x:Name="SettingsView" Visibility="Collapsed" />
       </Grid>
 
       <TextBlock x:Name="StatusText" Grid.Row="2" Text="Ready" Foreground="#64748B" FontSize="11"

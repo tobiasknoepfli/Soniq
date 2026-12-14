@@ -6,13 +6,15 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
+    <!-- WinForms only for the notification-area icon. -->
+    <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>logo.ico</ApplicationIcon>
     <AssemblyName>Soniq</AssemblyName>
     <RootNamespace>Soniq</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <Company>Soniq</Company>
     <Product>Soniq</Product>
     <Description>Audio device switcher, microphone tester and troubleshooter</Description>
@@ -28,6 +30,12 @@
 
   <ItemGroup>
     <Resource Include="logo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Keep WPF types unambiguous: WinForms is referenced explicitly where used. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
 </Project>

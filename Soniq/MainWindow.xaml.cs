@@ -1,8 +1,13 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Soniq.Audio;
+using Soniq.Common;
 
 namespace Soniq;
 
@@ -10,35 +15,167 @@ public partial class MainWindow : Window
 {
     private static readonly SolidColorBrush NormalStatus = new(Color.FromRgb(100, 116, 139));
     private static readonly SolidColorBrush ErrorStatus = new(Color.FromRgb(239, 68, 68));
+    private static readonly SolidColorBrush MutedIndicator = new(Color.FromRgb(239, 68, 68));
 
     private AudioDeviceWatcher? _watcher;
+    private GlobalHotkey? _muteHotkey;
+    private TrayIcon? _tray;
+    private MuteOverlay? _overlay;
+    private DispatcherTimer? _muteSync;
+    private bool _exiting;
+    private bool _trayHintShown;
+    private readonly Dictionary<RadioButton, FrameworkElement> _tabs = new();
 
     public MainWindow()
     {
         InitializeComponent();
+        _tabs[SwitchTab] = SwitchView;
+        _tabs[TestTab] = TestView;
+        _tabs[SpeakerTab] = SpeakerView;
+        _tabs[FixTab] = TroubleshootView;
+        _tabs[BluetoothTab] = BluetoothView;
+        _tabs[SettingsTab] = SettingsView;
+        SourceInitialized += (_, _) => Initialize();
     }
 
     public static MainWindow? Current => Application.Current?.MainWindow as MainWindow;
 
-    private void Window_Loaded(object sender, RoutedEventArgs e)
+    /// <summary>Runs once the window handle exists, also when Soniq starts hidden in the tray.</summary>
+    private void Initialize()
     {
-        Activate();
-        Focus();
         _watcher = new AudioDeviceWatcher(Dispatcher);
         _watcher.Changed += (_, _) =>
         {
+            MicMute.Sync();
             SwitchView.OnDevicesChanged();
             TestView.OnDevicesChanged();
             SpeakerView.OnDevicesChanged();
             TroubleshootView.OnDevicesChanged();
             BluetoothView.OnDevicesChanged();
         };
+
+        _tray = new TrayIcon();
+        _tray.OpenRequested += (_, _) => ShowFromTray();
+        _tray.MuteRequested += (_, _) => ToggleMicMute();
+        _tray.ExitRequested += (_, _) => ExitApp();
+
+        _muteHotkey = new GlobalHotkey(HwndSource.FromHwnd(new WindowInteropHelper(this).Handle), 0x5301);
+        _muteHotkey.Pressed += (_, _) => ToggleMicMute();
+        ApplyHotkey();
+
+        MicMute.StateChanged += (_, _) => Dispatcher.BeginInvoke(OnMuteChanged);
+        // Notice mutes/unmutes made elsewhere (keyboard mute key, Sound settings) while Soniq's mute is on.
+        _muteSync = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => MicMute.Sync(), Dispatcher);
+        OnMuteChanged();
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        Activate();
+        Focus();
+    }
+
+    // ---------------------------------------------------------------- mic mute
+
+    public void ToggleMicMute()
+    {
+        try
+        {
+            MicMute.Toggle();
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Could not change the microphone mute: " + ex.Message, true);
+        }
+    }
+
+    private void OnMuteChanged()
+    {
+        bool muted = MicMute.IsMuted;
+        var hotkey = GlobalHotkey.Describe(AppSettings.Current.MuteHotkeyModifiers, AppSettings.Current.MuteHotkeyKey);
+        _tray?.SetMuted(muted, hotkey);
+        MuteIndicator.Content = muted ? "🔇" : "🎙";
+        MuteIndicator.Foreground = muted ? MutedIndicator : (Brush)FindResource("MutedBrush");
+        MuteIndicator.ToolTip = (muted ? "Microphone muted: click to unmute" : "Mute microphone") + (hotkey == "Off" ? "" : $" ({hotkey})");
+
+        if (AppSettings.Current.ShowMuteOverlay)
+        {
+            if (muted)
+            {
+                _overlay ??= new MuteOverlay();
+                _overlay.ShowMuted();
+            }
+            else if (_overlay?.IsVisible == true)
+            {
+                _overlay.FlashLive();
+            }
+        }
+        else
+        {
+            _overlay?.Hide();
+        }
+    }
+
+    public void ApplyHotkey()
+    {
+        if (_muteHotkey == null) return;
+        var s = AppSettings.Current;
+        bool ok = _muteHotkey.Register(s.MuteHotkeyModifiers, s.MuteHotkeyKey);
+        SettingsView.ShowHotkeyResult(ok);
+        OnMuteChanged();
+    }
+
+    public void SuspendHotkey() => _muteHotkey?.Unregister();
+
+    private void MuteIndicator_Click(object sender, RoutedEventArgs e) => ToggleMicMute();
+
+    // ---------------------------------------------------------------- window / tray
+
+    public void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
+    }
+
+    private void ExitApp()
+    {
+        _exiting = true;
+        Close();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_exiting && AppSettings.Current.CloseToTray)
+        {
+            e.Cancel = true;
+            Hide();
+            if (!_trayHintShown)
+            {
+                _trayHintShown = true;
+                _tray?.ShowBalloon("Soniq keeps running", "The mute shortcut still works. Right-click the tray icon to exit.");
+            }
+            return;
+        }
+        base.OnClosing(e);
     }
 
     private void Window_Closed(object? sender, EventArgs e)
     {
         Playback.Stop();
+        _muteSync?.Stop();
+        _muteHotkey?.Dispose();
         _watcher?.Dispose();
+        _tray?.Dispose();
+        _overlay?.Close();
+        // Never leave the user's microphones muted behind their back.
+        if (MicMute.IsMuted)
+        {
+            try { MicMute.SetMuted(false); } catch { }
+        }
     }
 
     public void SetStatus(string message, bool isError = false)
@@ -58,12 +195,9 @@ public partial class MainWindow : Window
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (SwitchView == null) return; // during InitializeComponent
-        SwitchView.Visibility = SwitchTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        TestView.Visibility = TestTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        SpeakerView.Visibility = SpeakerTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        TroubleshootView.Visibility = FixTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        BluetoothView.Visibility = BluetoothTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (_tabs.Count == 0) return; // during InitializeComponent
+        foreach (var (tab, view) in _tabs)
+            view.Visibility = tab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (sender == TestTab) TestView.EnsureLoaded();
         if (sender == SpeakerTab) SpeakerView.EnsureLoaded();
         if (sender == FixTab) TroubleshootView.EnsureLoaded();

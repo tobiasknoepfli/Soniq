@@ -22,6 +22,12 @@ Audio device switcher, microphone tester and troubleshooter for Windows 10/11 (W
 - *Sweep*: 20 Hz → 20 kHz in 10 seconds to hear the bass/treble range and find rattles.
 - One-click fixes on the card: Unmute, Volume to 50%, Restart driver 🛡, Make default.
 
+**Microphone mute.** A global shortcut (default Ctrl+Alt+M, changeable in ⚙ Settings) mutes every microphone at
+the Windows level, so no app can hear you, whichever app has focus. A click-through "Microphone muted" badge sits
+above the taskbar while muted; the tray icon and the title bar show the state too. Mics plugged in while muted are
+muted as well, and mics you had muted yourself stay muted when you unmute. Soniq keeps running in the notification
+area when its window is closed (optional) and can start with Windows (`--tray`). Only one instance runs at a time.
+
 **Troubleshoot.** Checks the whole signal chain and offers a one-click fix for each problem it finds:
 
 | Check | Automatic fix |
