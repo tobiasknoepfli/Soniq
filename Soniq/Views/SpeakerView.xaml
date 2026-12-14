@@ -1,0 +1,121 @@
+<UserControl x:Class="Soniq.Views.SpeakerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid Margin="0,0,0,10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Speakers &amp; headphones" Style="{StaticResource CardTitle}" FontSize="15" />
+        <TextBlock x:Name="SummaryText" Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                   Text="Check that Windows really delivers sound, let the microphone confirm it, or identify each speaker." />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="TestAllButton" Content="▶ Test all outputs" Style="{StaticResource GlassButton}" Click="TestAll_Click"
+                ToolTip="Plays a short, soft beep on every connected output and verifies that it reaches the device." />
+        <Button Content="↻ Refresh" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="Refresh_Click" />
+      </StackPanel>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock x:Name="EmptyText" Style="{StaticResource BodyText}" Margin="0,20" HorizontalAlignment="Center" Visibility="Collapsed"
+                   Text="Windows does not see any speakers or headphones. Check the Sound control panel for disabled devices." />
+        <ItemsControl x:Name="DeviceList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Card}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Margin="0,0,16,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource CardTitle}" MaxWidth="440" />
+                      <Border Style="{StaticResource Pill}" Background="#2563EB" Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="DEFAULT" Style="{StaticResource PillText}" />
+                      </Border>
+                      <Border Style="{StaticResource Pill}" Visibility="{Binding IsBluetooth, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="BLUETOOTH" Style="{StaticResource PillText}" />
+                      </Border>
+                      <Border Style="{StaticResource Pill}" Background="#B91C1C" Visibility="{Binding IsMuted, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="MUTED" Style="{StaticResource PillText}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                    <ProgressBar Style="{StaticResource LevelBar}" Value="{Binding Level, Mode=OneWay}" Foreground="#22C55E" Margin="0,10,0,0" />
+
+                    <ItemsControl ItemsSource="{Binding Channels}" Margin="0,8,0,0"
+                                  Visibility="{Binding HasChannels, Converter={StaticResource BoolToVis}}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Border CornerRadius="9" Padding="8,2" Margin="0,0,6,4">
+                            <Border.Style>
+                              <Style TargetType="Border">
+                                <Setter Property="Background" Value="#1E293B" />
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                    <Setter Property="Background" Value="#22C55E" />
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding Name}" Foreground="#E2E8F0" FontSize="11" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                      <Border CornerRadius="9" Padding="8,1" Margin="0,0,8,0" VerticalAlignment="Top" Background="{Binding VerdictBrush}"
+                              Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding VerdictText}" Style="{StaticResource PillText}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource BodyText}" Margin="0,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding Findings}" Margin="0,2,0,0">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" Margin="0,2,0,0" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Metrics}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
+                    <Button Content="{Binding FixText}" Style="{StaticResource GlassButton}" Command="{Binding FixCommand}"
+                            HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Visibility="{Binding HasFix, Converter={StaticResource BoolToVis}}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Width="138" VerticalAlignment="Top">
+                    <Button Content="🔊 Quick check" Style="{StaticResource GlassButton}" Command="{Binding QuickCheckCommand}" Margin="0,0,0,6"
+                            ToolTip="Plays a soft 1-second beep and listens to the device in loopback: proves Windows really delivers sound to it." />
+                    <Button Content="🎙 Hear check" Style="{StaticResource SecondaryButton}" Command="{Binding HearingCheckCommand}" Margin="0,0,0,6"
+                            ToolTip="Plays three tones and listens with your microphone: proves sound physically comes out of the speakers." />
+                    <Button Content="L / R channels" Style="{StaticResource SecondaryButton}" Command="{Binding ChannelsCommand}" Margin="0,0,0,6"
+                            ToolTip="Plays and names each speaker on its own (left, right, center, subwoofer, …)." />
+                    <Button Content="Sweep" Style="{StaticResource SecondaryButton}" Command="{Binding SweepCommand}" Margin="0,0,0,6"
+                            ToolTip="10-second sweep from 20 Hz to 20 kHz: hear the bass and treble range and find rattles." />
+                    <Button Content="■ Stop" Style="{StaticResource SecondaryButton}" Command="{Binding StopCommand}"
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

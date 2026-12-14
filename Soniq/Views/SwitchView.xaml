@@ -1,0 +1,46 @@
+<UserControl x:Class="Soniq.Views.SwitchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="16" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <TextBlock Grid.Column="0" Text="Output Devices" Style="{StaticResource SectionHeader}" />
+    <Border Grid.Column="0" Grid.Row="1" Style="{StaticResource GlassPanel}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ListBox x:Name="OutputDevicesList" Style="{StaticResource DarkListBox}" SelectionChanged="OutputDevicesList_SelectionChanged" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8">
+          <Button x:Name="SetOutputButton" Content="Set Default" Style="{StaticResource GlassButton}" IsEnabled="False" Click="SetOutputDefault_Click" />
+          <Button Content="↻ Refresh" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="RefreshDevices_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TextBlock Grid.Column="2" Text="Input Devices" Style="{StaticResource SectionHeader}" />
+    <Border Grid.Column="2" Grid.Row="1" Style="{StaticResource GlassPanel}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ListBox x:Name="InputDevicesList" Style="{StaticResource DarkListBox}" SelectionChanged="InputDevicesList_SelectionChanged" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8">
+          <Button x:Name="TestInputButton" Content="Test" Style="{StaticResource SecondaryButton}" IsEnabled="False" Click="TestInput_Click"
+                  ToolTip="Open the troubleshooter for this microphone" />
+          <Button x:Name="SetInputButton" Content="Set Default" Style="{StaticResource GlassButton}" Margin="8,0,0,0" IsEnabled="False" Click="SetInputDefault_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

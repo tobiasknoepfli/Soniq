@@ -1,0 +1,85 @@
+<UserControl x:Class="Soniq.Views.TestView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid Margin="0,0,0,10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Microphones &amp; audio inputs" Style="{StaticResource CardTitle}" FontSize="15" />
+        <TextBlock x:Name="SummaryText" Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                   Text="Test every input at once, or run a voice test on one device and play it back." />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="TestAllButton" Content="▶ Test all inputs" Style="{StaticResource GlassButton}" Click="TestAll_Click"
+                ToolTip="Quick 2-second check of every connected input: does it deliver real audio?" />
+        <Button Content="↻ Refresh" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="Refresh_Click" />
+      </StackPanel>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock x:Name="EmptyText" Style="{StaticResource BodyText}" Margin="0,20" HorizontalAlignment="Center" Visibility="Collapsed"
+                   Text="Windows does not see any microphone. Open the Troubleshoot tab to find out why." />
+        <ItemsControl x:Name="DeviceList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Card}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Margin="0,0,16,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource CardTitle}" MaxWidth="460" />
+                      <Border Style="{StaticResource Pill}" Background="#2563EB" Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="DEFAULT" Style="{StaticResource PillText}" />
+                      </Border>
+                      <Border Style="{StaticResource Pill}" Visibility="{Binding IsBluetooth, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="BLUETOOTH" Style="{StaticResource PillText}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                    <ProgressBar Style="{StaticResource LevelBar}" Value="{Binding Level, Mode=OneWay}" Foreground="{Binding LevelBrush}" Margin="0,10,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                      <Border CornerRadius="9" Padding="8,1" Margin="0,0,8,0" VerticalAlignment="Top" Background="{Binding VerdictBrush}"
+                              Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding VerdictText}" Style="{StaticResource PillText}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource BodyText}" Margin="0,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding Findings}" Margin="0,2,0,0">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" Margin="0,2,0,0" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Metrics}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Width="128" VerticalAlignment="Top">
+                    <Button Content="🎙 Voice test" Style="{StaticResource GlassButton}" Command="{Binding SpeakTestCommand}" Margin="0,0,0,6"
+                            ToolTip="Records 5 seconds while you speak, then analyses level, noise, clipping and dropouts." />
+                    <Button Content="{Binding MonitorText}" Style="{StaticResource SecondaryButton}" Command="{Binding MonitorCommand}" Margin="0,0,0,6"
+                            ToolTip="Shows a live level meter until you stop it." />
+                    <Button Content="{Binding PlayText}" Style="{StaticResource SecondaryButton}" Command="{Binding PlayCommand}" Margin="0,0,0,6"
+                            ToolTip="Hear how you sound (plays the last voice test on your default output)." />
+                    <Button Content="Troubleshoot" Style="{StaticResource SecondaryButton}" Command="{Binding TroubleshootCommand}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
