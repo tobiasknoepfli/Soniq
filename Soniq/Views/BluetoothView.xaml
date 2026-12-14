@@ -56,6 +56,10 @@
                       <Border Style="{StaticResource Pill}" Background="{Binding StateBrush}">
                         <TextBlock Text="{Binding StateText}" Style="{StaticResource PillText}" />
                       </Border>
+                      <Border Style="{StaticResource Pill}" Background="{Binding BatteryBrush}"
+                              Visibility="{Binding HasBattery, Converter={StaticResource BoolToVis}}" ToolTip="Battery level reported by the headset">
+                        <TextBlock Text="{Binding BatteryText}" Style="{StaticResource PillText}" />
+                      </Border>
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding Profiles}" Margin="0,4,0,0">
                       <ItemsControl.ItemTemplate>
@@ -71,6 +75,9 @@
                     <Button Content="⟳ Reconnect" Style="{StaticResource GlassButton}" Command="{Binding ReconnectCommand}" Margin="0,0,0,6"
                             ToolTip="Disconnects and reconnects the device automatically, then restores it as default device." />
                     <Button Content="{Binding ToggleText}" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleCommand}" Margin="0,0,0,6" />
+                    <Button Content="{Binding MusicModeText}" Style="{StaticResource SecondaryButton}" Command="{Binding MusicModeCommand}" Margin="0,0,0,6"
+                            Visibility="{Binding CanToggleMusicMode, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Switches the headset's call mode off, so no app can drop music to phone quality. The headset mic is unavailable while it is on." />
                     <Button Content="Hard reset 🛡" Style="{StaticResource SecondaryButton}" Command="{Binding HardResetCommand}"
                             ToolTip="Last resort: disables and re-enables the device's Bluetooth drivers (needs admin)." />
                   </StackPanel>

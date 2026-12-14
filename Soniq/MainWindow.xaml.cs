@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         _watcher.Changed += (_, _) =>
         {
             MicMute.Sync();
+            Bluetooth.BluetoothGuard.OnDevicesChanged();
             SwitchView.OnDevicesChanged();
             TestView.OnDevicesChanged();
             SpeakerView.OnDevicesChanged();
@@ -66,6 +67,13 @@ public partial class MainWindow : Window
         MicMute.StateChanged += (_, _) => Dispatcher.BeginInvoke(OnMuteChanged);
         // Notice mutes/unmutes made elsewhere (keyboard mute key, Sound settings) while Soniq's mute is on.
         _muteSync = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => MicMute.Sync(), Dispatcher);
+
+        Bluetooth.BluetoothGuard.Status += (message, isError) => Dispatcher.BeginInvoke(() =>
+        {
+            SetStatus(message, isError);
+            if (!IsVisible && !message.EndsWith("…")) _tray?.ShowBalloon("Bluetooth", message);
+        });
+        Bluetooth.BluetoothGuard.OnDevicesChanged(); // first snapshot of who is connected
         OnMuteChanged();
     }
 

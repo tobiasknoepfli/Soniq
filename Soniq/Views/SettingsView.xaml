@@ -38,11 +38,21 @@
         <StackPanel>
           <TextBlock Text="Background" Style="{StaticResource CardTitle}" />
           <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,0"
-                     Text="The shortcut only works while Soniq runs. It sits in the notification area: left-click opens it, right-click has Mute and Exit." />
+                     Text="The shortcut and Bluetooth auto-reconnect only work while Soniq runs. It sits in the notification area: left-click opens it, right-click has Mute and Exit." />
           <CheckBox x:Name="TrayCheck" Style="{StaticResource DarkCheckBox}" Margin="0,10,0,0"
                     Content="Keep running in the notification area when the window is closed" Click="Option_Click" />
           <CheckBox x:Name="AutostartCheck" Style="{StaticResource DarkCheckBox}" Margin="0,6,0,0"
                     Content="Start Soniq when I sign in to Windows (in the background)" Click="Autostart_Click" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Bluetooth" Style="{StaticResource CardTitle}" />
+          <CheckBox x:Name="AutoReconnectCheck" Style="{StaticResource DarkCheckBox}" Margin="0,8,0,0"
+                    Content="Reconnect Bluetooth headsets automatically when the connection drops" Click="Option_Click" />
+          <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="24,2,0,0"
+                     Text="Tries three times over about a minute. Headsets you disconnect in Soniq are left alone, and nothing happens while Bluetooth is off." />
         </StackPanel>
       </Border>
 

@@ -19,6 +19,12 @@ public sealed class AppSettings
     public bool ShowMuteOverlay { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
 
+    /// <summary>Bluetooth headsets that dropped are reconnected automatically.</summary>
+    public bool BluetoothAutoReconnect { get; set; } = true;
+
+    /// <summary>Hands-free endpoints Soniq disabled for "music quality", as "containerId|endpointId", so they can always be re-enabled.</summary>
+    public List<string> DisabledHandsFreeEndpoints { get; set; } = new();
+
 
     public static event EventHandler? Changed;
 

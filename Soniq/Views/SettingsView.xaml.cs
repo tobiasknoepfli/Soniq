@@ -25,6 +25,7 @@ public partial class SettingsView : UserControl
         HotkeyBox.Text = GlobalHotkey.Describe(S.MuteHotkeyModifiers, S.MuteHotkeyKey);
         OverlayCheck.IsChecked = S.ShowMuteOverlay;
         TrayCheck.IsChecked = S.CloseToTray;
+        AutoReconnectCheck.IsChecked = S.BluetoothAutoReconnect;
         try { AutostartCheck.IsChecked = AppSettings.StartWithWindows; } catch { AutostartCheck.IsEnabled = false; }
         UpdateMuteButton();
         _loading = false;
@@ -106,6 +107,7 @@ public partial class SettingsView : UserControl
         if (_loading) return;
         S.ShowMuteOverlay = OverlayCheck.IsChecked == true;
         S.CloseToTray = TrayCheck.IsChecked == true;
+        S.BluetoothAutoReconnect = AutoReconnectCheck.IsChecked == true;
         S.Save();
     }
 

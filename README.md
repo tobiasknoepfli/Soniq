@@ -54,6 +54,11 @@ area when its window is closed (optional) and can start with Windows (`--tray`).
 - **Connect / Disconnect**: the individual steps.
 - **Hard reset 🛡**: a fallback that disables and re-enables the device's Bluetooth driver nodes.
 - **Restart Bluetooth**: switches the radio off and on. **Turn on** appears when the radio is off.
+- **Battery**: shown on the card when the headset reports it to Windows (`DEVPKEY_Bluetooth_Battery`).
+- **Music quality**: switches the headset's hands-free (call) profile off, so no app can drop music to phone
+  quality; the headset mic is unavailable until it is switched back. No admin rights needed.
+- **Auto-reconnect** (⚙ Settings, on by default): a headset that drops by itself is reconnected, three tries over
+  about a minute. Devices disconnected in Soniq, or while Bluetooth is off, are left alone.
 
 ## Build
 

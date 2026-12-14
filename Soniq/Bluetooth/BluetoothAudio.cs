@@ -16,10 +16,20 @@ public sealed class BluetoothAudioDevice
     public bool IsConnected { get; init; }
     public string? Address { get; init; }
     public required List<EndpointInfo> Endpoints { get; init; }
+    /// <summary>Battery level in percent, when the headset reports it to Windows.</summary>
+    public int? Battery { get; init; }
 
     public bool HasMicrophone => Endpoints.Any(e => e.Flow == DataFlow.Capture);
     public bool MicrophoneReady => Endpoints.Any(e => e.Flow == DataFlow.Capture && e.IsActive);
     public bool AnyEndpointActive => Endpoints.Any(e => e.IsActive);
+
+    /// <summary>The hands-free (call) profile: the headset mic plus its phone-quality output.</summary>
+    public static bool IsCallProfile(EndpointInfo e) => e.Flow == DataFlow.Capture || e.IsHandsFree;
+    public IEnumerable<EndpointInfo> CallEndpoints => Endpoints.Where(IsCallProfile);
+    public bool HasStereo => Endpoints.Any(e => e.Flow == DataFlow.Render && !e.IsHandsFree);
+    /// <summary>Music-quality mode: the call profile is switched off, so the headset stays in stereo.</summary>
+    public bool MusicMode => CallEndpoints.Any() && CallEndpoints.All(e => e.State == DeviceState.Disabled);
+    public bool CanToggleMusicMode => HasStereo && CallEndpoints.Any();
 }
 
 public enum RadioStatus { NoAdapter, Off, On, Unknown }
@@ -50,17 +60,83 @@ public static class BluetoothAudio
         {
             paired.TryGetValue(group.Key, out var info);
             var list = group.OrderBy(e => e.Flow).ToList();
+            bool connected = info.Name != null ? info.Connected : list.Any(e => e.IsActive);
             result.Add(new BluetoothAudioDevice
             {
                 Name = info.Name ?? CleanName(list[0]),
                 ContainerId = group.Key,
-                IsConnected = info.Name != null ? info.Connected : list.Any(e => e.IsActive),
+                IsConnected = connected,
                 Address = info.Address,
-                Endpoints = list
+                Endpoints = list,
+                Battery = connected || list.Any(e => e.IsActive) ? await GetBatteryAsync(group.Key).ConfigureAwait(false) : null
             });
         }
         return result.OrderByDescending(d => d.IsConnected).ThenBy(d => d.Name).ToList();
     }
+
+    // DEVPKEY_Bluetooth_Battery: the value Windows shows under Settings › Bluetooth & devices (hands-free headsets).
+    private const string BatteryKey = "{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2";
+
+    /// <summary>Battery percentage reported by the headset, or null when it does not report one.</summary>
+    public static async Task<int?> GetBatteryAsync(Guid container)
+    {
+        try
+        {
+            var aqs = $"System.Devices.ContainerId:=\"{container:B}\"";
+            var nodes = await DeviceInformation.FindAllAsync(aqs, new[] { BatteryKey }, DeviceInformationKind.Device);
+            int? best = null;
+            foreach (var node in nodes)
+            {
+                if (node.Properties.TryGetValue(BatteryKey, out var value) && value != null)
+                {
+                    int level = Convert.ToInt32(value);
+                    if (level is >= 0 and <= 100) best = Math.Max(best ?? 0, level);
+                }
+            }
+            return best;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // ---------- music quality (switch the hands-free profile off) ----------
+
+    /// <summary>
+    /// Switches the headset's call profile (mic + phone-quality output) off or back on. While it is off,
+    /// no app can pull the headset into hands-free mode, so music stays in full stereo quality.
+    /// </summary>
+    public static Task<BluetoothResult> SetMusicModeAsync(Guid container, bool on) => Task.Run(() =>
+    {
+        var settings = AppSettings.Current;
+        var prefix = container.ToString("D") + "|";
+        var ids = EndpointCatalog.EnumerateAll(EndpointCatalog.Visible)
+            .Where(e => e.ContainerId == container && e.IsBluetooth && BluetoothAudioDevice.IsCallProfile(e))
+            .Select(e => e.Id)
+            .ToList();
+        if (!on)
+        {
+            // Also re-enable what Soniq disabled earlier, even if Windows no longer reports its details.
+            foreach (var entry in settings.DisabledHandsFreeEndpoints.Where(x => x.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+                if (!ids.Contains(entry[prefix.Length..])) ids.Add(entry[prefix.Length..]);
+        }
+        if (ids.Count == 0) return new BluetoothResult(false, "This device has no hands-free profile to switch.");
+
+        int failures = 0, lastError = 0;
+        foreach (var id in ids)
+        {
+            int hr = AudioDefaults.SetEndpointVisibility(id, !on);
+            if (hr < 0) { failures++; lastError = hr; continue; }
+            settings.DisabledHandsFreeEndpoints.RemoveAll(x => x.Equals(prefix + id, StringComparison.OrdinalIgnoreCase));
+            if (on) settings.DisabledHandsFreeEndpoints.Add(prefix + id);
+        }
+        settings.Save();
+        if (failures == ids.Count) return new BluetoothResult(false, $"Windows refused to change the hands-free profile (0x{lastError:X8}).");
+        return on
+            ? new BluetoothResult(true, "Music quality on: the headset stays in stereo. Its microphone is off until you switch this back.")
+            : new BluetoothResult(true, "Hands-free profile back on: the headset microphone is available again.");
+    });
 
     private static string CleanName(EndpointInfo e) => string.IsNullOrWhiteSpace(e.DeviceName) ? e.Name : e.DeviceName;
 

@@ -20,11 +20,19 @@ public sealed class BluetoothDeviceViewModel : ObservableObject
     public BluetoothDeviceViewModel(BluetoothAudioDevice device)
     {
         _device = device;
-        ReconnectCommand = new AsyncCommand(() => Run(p => BluetoothAudio.ReconnectAsync(Device.ContainerId, p)), () => !_busy);
-        ToggleCommand = new AsyncCommand(() => Run(p => Device.AnyEndpointActive
-            ? BluetoothAudio.DisconnectAsync(Device.ContainerId, p)
-            : BluetoothAudio.ConnectAsync(Device.ContainerId, p)), () => !_busy);
-        HardResetCommand = new AsyncCommand(() => Run(p => BluetoothAudio.HardResetAsync(Device.ContainerId, p)), () => !_busy);
+        ReconnectCommand = new AsyncCommand(() => Run(p => BluetoothAudio.ReconnectAsync(Device.ContainerId, p), quiet: 45), () => !_busy);
+        ToggleCommand = new AsyncCommand(() =>
+        {
+            if (Device.AnyEndpointActive)
+            {
+                BluetoothGuard.UserDisconnected(Device.ContainerId);
+                return Run(p => BluetoothAudio.DisconnectAsync(Device.ContainerId, p), quiet: 30);
+            }
+            return Run(p => BluetoothAudio.ConnectAsync(Device.ContainerId, p), quiet: 30);
+        }, () => !_busy);
+        HardResetCommand = new AsyncCommand(() => Run(p => BluetoothAudio.HardResetAsync(Device.ContainerId, p), quiet: 90), () => !_busy);
+        MusicModeCommand = new AsyncCommand(() => Run(_ => BluetoothAudio.SetMusicModeAsync(Device.ContainerId, !Device.MusicMode), quiet: 20),
+            () => !_busy && Device.CanToggleMusicMode);
     }
 
     public event EventHandler? Finished;
@@ -35,7 +43,8 @@ public sealed class BluetoothDeviceViewModel : ObservableObject
         set
         {
             _device = value;
-            foreach (var name in new[] { nameof(Name), nameof(StateText), nameof(StateBrush), nameof(Profiles), nameof(ToggleText) })
+            foreach (var name in new[] { nameof(Name), nameof(StateText), nameof(StateBrush), nameof(Profiles), nameof(ToggleText),
+                                         nameof(HasBattery), nameof(BatteryText), nameof(BatteryBrush), nameof(MusicModeText), nameof(CanToggleMusicMode) })
                 OnPropertyChanged(name);
         }
     }
@@ -47,13 +56,23 @@ public sealed class BluetoothDeviceViewModel : ObservableObject
     public Brush StateBrush => _busy ? StatusBrushes.Info : _device.AnyEndpointActive ? StatusBrushes.Pass : StatusBrushes.Neutral;
     public string ToggleText => _device.AnyEndpointActive ? "Disconnect" : "Connect";
 
+    public bool HasBattery => _device.Battery != null;
+    public string BatteryText => _device.Battery is int b ? $"🔋 {b}%" : "";
+    public Brush BatteryBrush => _device.Battery switch { <= 15 => StatusBrushes.Fail, <= 30 => StatusBrushes.Warn, _ => StatusBrushes.Neutral };
+
+    public bool CanToggleMusicMode => _device.CanToggleMusicMode;
+    public string MusicModeText => _device.MusicMode ? "♫ Music quality: on" : "♫ Music quality: off";
+
     public IEnumerable<string> Profiles => _device.Endpoints.Select(e =>
     {
         var kind = e.Flow == DataFlow.Capture
             ? "🎙 Microphone (hands-free)"
             : e.IsHandsFree ? "🎧 Headset output (hands-free)" : "🎧 Stereo output";
         var defaults = e.IsDefault ? " · default" : e.IsDefaultCommunications ? " · default for calls" : "";
-        return $"{kind}: {e.StateText.ToLowerInvariant()}{defaults}";
+        var state = e.State == DeviceState.Disabled && BluetoothAudioDevice.IsCallProfile(e)
+            ? "off (music quality)"
+            : e.StateText.ToLowerInvariant();
+        return $"{kind}: {state}{defaults}";
     });
 
     public string Status
@@ -70,9 +89,11 @@ public sealed class BluetoothDeviceViewModel : ObservableObject
     public ICommand ReconnectCommand { get; }
     public ICommand ToggleCommand { get; }
     public ICommand HardResetCommand { get; }
+    public ICommand MusicModeCommand { get; }
 
-    private async Task Run(Func<IProgress<string>, Task<BluetoothResult>> action)
+    private async Task Run(Func<IProgress<string>, Task<BluetoothResult>> action, int quiet)
     {
+        BluetoothGuard.Suppress(ContainerId, TimeSpan.FromSeconds(quiet));
         _busy = true;
         OnPropertyChanged(nameof(StateText));
         OnPropertyChanged(nameof(StateBrush));

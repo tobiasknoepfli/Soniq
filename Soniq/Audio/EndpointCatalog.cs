@@ -28,7 +28,8 @@ public sealed class EndpointInfo
     public string PnpInstanceId => @"SWD\MMDEVAPI\" + Id;
 
     /// <summary>Hands-free / headset endpoints of a Bluetooth device (the profile that carries the mic).</summary>
-    public bool IsHandsFree => IsBluetooth && (KsFilterId ?? "").Contains("BTHHFENUM", StringComparison.OrdinalIgnoreCase);
+    public bool IsHandsFree => IsBluetooth && ((KsFilterId ?? "").Contains("BTHHFENUM", StringComparison.OrdinalIgnoreCase)
+                                              || (DriverInstanceId ?? "").Contains("BTHHFENUM", StringComparison.OrdinalIgnoreCase));
 
     public string StateText => State switch
     {
