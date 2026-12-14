@@ -22,6 +22,12 @@ Audio device switcher, microphone tester and troubleshooter for Windows 10/11 (W
 - *Sweep*: 20 Hz → 20 kHz in 10 seconds to hear the bass/treble range and find rattles.
 - One-click fixes on the card: Unmute, Volume to 50%, Restart driver 🛡, Make default.
 
+**Call check.** One button before a meeting, about 15 seconds, on your call (communications) devices or any you pick:
+the speaker plays (loopback check, mute, volume), the microphone works end to end (the full troubleshooter including
+a speech test; passes are folded into one line), and the microphone hears the speaker (acoustic check, with echo
+advice for speakers and the right expectation for headphones). Ends with *Ready / Ready with warnings / Not ready*,
+one-click fixes, *Fix all* and *Copy report*.
+
 **Microphone mute.** A global shortcut (default Ctrl+Alt+M, changeable in ⚙ Settings) mutes every microphone at
 the Windows level, so no app can hear you, whichever app has focus. A click-through "Microphone muted" badge sits
 above the taskbar while muted; the tray icon and the title bar show the state too. Mics plugged in while muted are

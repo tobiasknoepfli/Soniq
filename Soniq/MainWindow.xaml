@@ -31,6 +31,7 @@
           <RadioButton x:Name="SwitchTab" Style="{StaticResource TabButton}" Content="Switch" IsChecked="True" Checked="Tab_Checked" />
           <RadioButton x:Name="TestTab" Style="{StaticResource TabButton}" Content="Mic" Checked="Tab_Checked" />
           <RadioButton x:Name="SpeakerTab" Style="{StaticResource TabButton}" Content="Speakers" Checked="Tab_Checked" />
+          <RadioButton x:Name="CallTab" Style="{StaticResource TabButton}" Content="Call check" Checked="Tab_Checked" />
           <RadioButton x:Name="FixTab" Style="{StaticResource TabButton}" Content="Troubleshoot" Checked="Tab_Checked" />
           <RadioButton x:Name="BluetoothTab" Style="{StaticResource TabButton}" Content="Bluetooth" Checked="Tab_Checked" />
           <RadioButton x:Name="SettingsTab" Style="{StaticResource TabButton}" Content="⚙" Checked="Tab_Checked" ToolTip="Settings" />
@@ -45,6 +46,7 @@
         <views:SwitchView x:Name="SwitchView" />
         <views:TestView x:Name="TestView" Visibility="Collapsed" />
         <views:SpeakerView x:Name="SpeakerView" Visibility="Collapsed" />
+        <views:CallCheckView x:Name="CallCheckView" Visibility="Collapsed" />
         <views:TroubleshootView x:Name="TroubleshootView" Visibility="Collapsed" />
         <views:BluetoothView x:Name="BluetoothView" Visibility="Collapsed" />
         <views:SettingsView x:Name="SettingsView" Visibility="Collapsed" />

@@ -14,7 +14,7 @@
     <ApplicationIcon>logo.ico</ApplicationIcon>
     <AssemblyName>Soniq</AssemblyName>
     <RootNamespace>Soniq</RootNamespace>
-    <Version>2.2.0</Version>
+    <Version>2.3.0</Version>
     <Company>Soniq</Company>
     <Product>Soniq</Product>
     <Description>Audio device switcher, microphone tester and troubleshooter</Description>

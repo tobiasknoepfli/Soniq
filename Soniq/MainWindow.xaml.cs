@@ -32,6 +32,7 @@ public partial class MainWindow : Window
         _tabs[SwitchTab] = SwitchView;
         _tabs[TestTab] = TestView;
         _tabs[SpeakerTab] = SpeakerView;
+        _tabs[CallTab] = CallCheckView;
         _tabs[FixTab] = TroubleshootView;
         _tabs[BluetoothTab] = BluetoothView;
         _tabs[SettingsTab] = SettingsView;
@@ -51,6 +52,7 @@ public partial class MainWindow : Window
             SwitchView.OnDevicesChanged();
             TestView.OnDevicesChanged();
             SpeakerView.OnDevicesChanged();
+            CallCheckView.OnDevicesChanged();
             TroubleshootView.OnDevicesChanged();
             BluetoothView.OnDevicesChanged();
         };
@@ -208,6 +210,7 @@ public partial class MainWindow : Window
             view.Visibility = tab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (sender == TestTab) TestView.EnsureLoaded();
         if (sender == SpeakerTab) SpeakerView.EnsureLoaded();
+        if (sender == CallTab) CallCheckView.EnsureLoaded();
         if (sender == FixTab) TroubleshootView.EnsureLoaded();
         if (sender == BluetoothTab) BluetoothView.EnsureLoaded();
     }

@@ -181,7 +181,11 @@ public static class OutputTester
             try
             {
                 capture.StartRecording();
-                await Task.Delay(600, cancel);
+                // Some mics (Bluetooth, Remote Desktop) need a moment before audio flows: wait for
+                // 0.5 s of real room sound to use as the baseline, up to 3 s.
+                var deadline = DateTime.UtcNow.AddSeconds(3);
+                while (tap.Count < tap.SampleRate / 2 && DateTime.UtcNow < deadline)
+                    await Task.Delay(50, cancel);
                 baselineEnd = tap.Count;
                 var rate = output.AudioClient.MixFormat.SampleRate;
                 var parts = new List<Signal.Part>();
