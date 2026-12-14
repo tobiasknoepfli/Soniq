@@ -6,6 +6,12 @@ Audio device switcher, microphone tester and troubleshooter for Windows 10/11 (W
 
 **Switch.** Pick an output or input and it becomes the Windows default for all roles (apps and calls).
 
+**Apps.** Gives an app its own speaker or microphone (e.g. Teams on the headset, music on the speakers), the same
+per-app setting as the Windows volume mixer, which Windows remembers per app. Lists every app with an open audio
+session, applies the choice to all of an app's processes (browsers), and *Reset all* returns every app to the
+defaults. This uses Windows' internal `AudioPolicyConfig` factory (not a public API): if a Windows update changes
+it, the tab says so instead of failing. Remote Desktop audio devices cannot be assigned per app.
+
 **Mic test.** Every microphone and audio input in one list, including disabled and unplugged ones.
 - *Test all inputs*: a 2-second check on each connected input to confirm it delivers real audio.
 - *Voice test*: a 5-second recording that is analysed for level, noise floor, signal-to-noise, clipping, DC offset,

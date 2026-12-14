@@ -29,6 +29,7 @@
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="28,0,0,0" VerticalAlignment="Center">
           <RadioButton x:Name="SwitchTab" Style="{StaticResource TabButton}" Content="Switch" IsChecked="True" Checked="Tab_Checked" />
+          <RadioButton x:Name="AppsTab" Style="{StaticResource TabButton}" Content="Apps" Checked="Tab_Checked" />
           <RadioButton x:Name="TestTab" Style="{StaticResource TabButton}" Content="Mic" Checked="Tab_Checked" />
           <RadioButton x:Name="SpeakerTab" Style="{StaticResource TabButton}" Content="Speakers" Checked="Tab_Checked" />
           <RadioButton x:Name="CallTab" Style="{StaticResource TabButton}" Content="Call check" Checked="Tab_Checked" />
@@ -44,6 +45,7 @@
 
       <Grid Grid.Row="1" Margin="16,4,16,0">
         <views:SwitchView x:Name="SwitchView" />
+        <views:AppsView x:Name="AppsView" Visibility="Collapsed" />
         <views:TestView x:Name="TestView" Visibility="Collapsed" />
         <views:SpeakerView x:Name="SpeakerView" Visibility="Collapsed" />
         <views:CallCheckView x:Name="CallCheckView" Visibility="Collapsed" />

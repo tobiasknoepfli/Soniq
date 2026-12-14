@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _tabs[SwitchTab] = SwitchView;
+        _tabs[AppsTab] = AppsView;
         _tabs[TestTab] = TestView;
         _tabs[SpeakerTab] = SpeakerView;
         _tabs[CallTab] = CallCheckView;
@@ -50,6 +51,7 @@ public partial class MainWindow : Window
             MicMute.Sync();
             Bluetooth.BluetoothGuard.OnDevicesChanged();
             SwitchView.OnDevicesChanged();
+            AppsView.OnDevicesChanged();
             TestView.OnDevicesChanged();
             SpeakerView.OnDevicesChanged();
             CallCheckView.OnDevicesChanged();
